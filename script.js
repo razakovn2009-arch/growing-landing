@@ -785,7 +785,13 @@ function validatePhone() {
 }
 
 function formatPhoneNumber(rawValue) {
+  const hasInternationalPrefix = /^\s*\+/.test(rawValue);
   let digits = rawValue.replace(/\D/g, '');
+
+  // Keep a different explicit country code visible so validation can reject it.
+  if (hasInternationalPrefix && !digits.startsWith('996')) {
+    return `+${digits.slice(0, 12)}`;
+  }
   if (digits.startsWith('996')) {
     digits = digits.slice(3);
   }
@@ -796,7 +802,6 @@ function formatPhoneNumber(rawValue) {
   if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
   return result;
 }
-
 phoneInput.addEventListener('input', () => {
   phoneInput.value = formatPhoneNumber(phoneInput.value);
   phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length);
