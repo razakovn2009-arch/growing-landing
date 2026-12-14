@@ -609,6 +609,36 @@ form {
   background: var(--ok);
 }
 
+.form-status.loading,
+.form-status.success,
+.form-status.error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.form-status.loading { color: #6d28d9; background: #eef2ff; }
+.form-status.success { color: #15803d; background: #ecfdf5; }
+.form-status.error { color: #b91c1c; background: #fef2f2; }
+
+[hidden] { display: none !important; }
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 3px solid #c7d2fe;
+  border-top-color: #7c3aed;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .service-order {
   margin-top: 12px;
   color: var(--p);
@@ -1006,6 +1036,19 @@ button.btn {
   font-weight: 700;
   white-space: nowrap;
 }
+
+.favorite-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  padding: 4px 8px;
+  color: #b91c1c;
+  background: var(--tint);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.favorite-button[aria-pressed="true"] { color: #e11d48; }
 
 .project-card__desc {
   flex: 1;

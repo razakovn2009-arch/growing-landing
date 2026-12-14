@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тест Storage · Growing Landing</title>
+  <style>
+    body { max-width: 700px; margin: 40px auto; padding: 0 20px; font: 16px/1.5 Arial, sans-serif; color: #14122b; }
+    button { margin: 4px; padding: 8px 12px; cursor: pointer; }
+    pre { min-height: 100px; padding: 16px; overflow: auto; background: #f3f0ff; }
+  </style>
+</head>
+<body>
+  <h1>Тест LocalStorage</h1>
+  <p>Изолированная учебная страница для проверки методов хранилища. Не добавляйте сюда личные данные.</p>
+  <button id="write">setItem()</button>
+  <button id="read">getItem()</button>
+  <button id="remove">removeItem()</button>
+  <button id="inspect">key() и length</button>
+  <button id="clear">clear() на тестовой странице</button>
+  <pre id="output" aria-live="polite"></pre>
+  <script>
+    const output = document.getElementById('output');
+    const key = 'lab14-test';
+    document.getElementById('write').addEventListener('click', () => {
+      localStorage.setItem(key, '42');
+      output.textContent = `Записано: ${localStorage.getItem(key)}`;
+    });
+    document.getElementById('read').addEventListener('click', () => {
+      output.textContent = `getItem("${key}"): ${localStorage.getItem(key)}`;
+    });
+    document.getElementById('remove').addEventListener('click', () => {
+      localStorage.removeItem(key);
+      output.textContent = `После removeItem(): ${localStorage.getItem(key)}`;
+    });
+    document.getElementById('inspect').addEventListener('click', () => {
+      output.textContent = `length: ${localStorage.length}\n` +
+        Array.from({ length: localStorage.length }, (_, index) => `${index}: ${localStorage.key(index)}`).join('\n');
+    });
+    document.getElementById('clear').addEventListener('click', () => {
+      localStorage.clear();
+      output.textContent = `Тестовое хранилище очищено. length: ${localStorage.length}`;
+    });
+  </script>
+</body>
+</html>

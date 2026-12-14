@@ -301,11 +301,16 @@ function updateThemeButton() {
   themeBtn.setAttribute('aria-pressed', String(isDark));
 }
 
+// Lab 14: restore the selected theme before the first interaction.
+document.body.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
+updateThemeButton();
+
 // 03. Обработчик click; 04. toggle класса dark; 05. обновление кнопки
 themeBtn.addEventListener('click', (event) => {
   console.log('Событие:', event.type, event.target);   // 03
   document.body.classList.toggle('dark');               // 04
   updateThemeButton();                                  // 05
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
 });
 
 /* ----- FAQ-аккордеон (задания 06–10) ----- */
@@ -408,14 +413,8 @@ function renderSlide() {
 
 // 13. Следующий отзыв по кругу: 0 → 1 → 2 → 0
 function nextSlide() {
-  if (currentIndex+1 < reviews.length)
-  {
-    currentIndex = (currentIndex + 1) % reviews.length;
-    renderSlide();
-
-  }
-  
-  
+  currentIndex = (currentIndex + 1) % reviews.length;
+  renderSlide();
 }
 
 // 14. Предыдущий отзыв по кругу: 0 → 2 → 1 → 0
@@ -430,6 +429,19 @@ const btnNext = document.querySelector('.slider-next');
 btnPrev.addEventListener('click', prevSlide);
 btnNext.addEventListener('click', nextSlide);
 renderSlide();
+const reviewSlider = document.querySelector('.testimonial-slider');
+let intervalId = null;
+function startSlider() {
+  if (intervalId !== null) return;
+  intervalId = setInterval(nextSlide, 5000);
+}
+function stopSlider() {
+  clearInterval(intervalId);
+  intervalId = null;
+}
+reviewSlider.addEventListener('mouseenter', stopSlider);
+reviewSlider.addEventListener('mouseleave', startSlider);
+startSlider();
 console.log('Лабораторная №11: тема, FAQ и слайдер подключены');
 
 
@@ -493,6 +505,13 @@ const showMoreBtn = document.getElementById('show-more');
 const categoryButtons = document.querySelectorAll('.category');
 const techSelect = document.getElementById('tech');
 const sortSelect = document.getElementById('sort');
+const favoritesToggle = document.getElementById('favorites-toggle');
+const favoritesCount = document.getElementById('favorites-count');
+
+// Lab 14: JSON serialization is text; parsing restores the project array.
+const jsonProjects = JSON.stringify(projects);
+const restoredProjects = JSON.parse(jsonProjects);
+console.log('JSON projects:', typeof jsonProjects, restoredProjects.length);
 
 // 04. map(): новый массив названий (исходные объекты не меняются)
 const projectTitles = projects.map(project => project.title);
@@ -519,6 +538,25 @@ console.log('Есть проект с React:', hasReact); // true
 console.log('Есть проект с Vue:', hasVue);     // false
 
 // 07. Создаёт и возвращает одну карточку проекта (без HTML-строк)
+let favorites = [];
+try { favorites = JSON.parse(localStorage.getItem('favorites') ?? '[]'); }
+catch (error) { favorites = []; }
+if (!Array.isArray(favorites)) favorites = [];
+favorites = favorites.filter(id => projects.some(project => project.id === id));
+let onlyFavorites = false;
+function updateFavoritesCount() {
+  favoritesCount.textContent = favorites.length;
+}
+function toggleFavorite(id) {
+  favorites = favorites.includes(id)
+    ? favorites.filter(item => item !== id)
+    : [...favorites, id];
+  localStorage.setItem('favorites', JSON.stringify(favorites));
+  updateFavoritesCount();
+  updateProjects();
+}
+updateFavoritesCount();
+
 function createProjectCard(project) {
   const card = document.createElement('article');
   card.classList.add('project-card');
@@ -542,6 +580,14 @@ function createProjectCard(project) {
   rating.classList.add('project-card__rating');
   rating.textContent = '★ ' + project.rating;
 
+  const favoriteButton = document.createElement('button');
+  favoriteButton.type = 'button';
+  favoriteButton.classList.add('favorite-button');
+  favoriteButton.textContent = favorites.includes(project.id) ? '♥' : '♡';
+  favoriteButton.setAttribute('aria-pressed', String(favorites.includes(project.id)));
+  favoriteButton.setAttribute('aria-label', `Избранное: ${project.title}`);
+  favoriteButton.addEventListener('click', () => toggleFavorite(project.id));
+
   const desc = document.createElement('p');
   desc.classList.add('project-card__desc');
   desc.textContent = project.description;
@@ -564,6 +610,7 @@ function createProjectCard(project) {
 
   head.appendChild(title);
   head.appendChild(rating);
+  head.appendChild(favoriteButton);
   footer.appendChild(techList);
   footer.appendChild(year);
   body.appendChild(head);
@@ -629,6 +676,27 @@ let sortBy = 'default';
 let limit = 4;
 let query = '';
 
+const savedFilters = (() => {
+  try { return JSON.parse(localStorage.getItem('filters') ?? '{}'); }
+  catch (error) { return {}; }
+})();
+const validCategories = ['all', 'landing', 'shop', 'app'];
+const validTechnologies = ['all', 'HTML', 'CSS', 'JavaScript', 'React'];
+const validSorts = ['default', 'name-asc', 'name-desc', 'rating-desc', 'year-desc'];
+category = validCategories.includes(savedFilters.category) ? savedFilters.category : category;
+technology = validTechnologies.includes(savedFilters.technology) ? savedFilters.technology : technology;
+sortBy = validSorts.includes(savedFilters.sortBy) ? savedFilters.sortBy : sortBy;
+techSelect.value = technology;
+sortSelect.value = sortBy;
+categoryButtons.forEach(button => {
+  const active = button.dataset.category === category;
+  button.classList.toggle('active', active);
+  button.setAttribute('aria-pressed', String(active));
+});
+function saveFilters() {
+  localStorage.setItem('filters', JSON.stringify({ category, technology, sortBy }));
+}
+
 // 12. Счётчик: найдено из всего и сколько показано (меньшее из count и limit)
 function updateCounter(count) {
   document.getElementById('count').textContent = count;
@@ -655,6 +723,7 @@ function updateProjects() {
   result = filterProjects(result, category);            // 2. категория
   result = filterByTechnology(result, technology);      // 3. технология
   result = sortProjects(result, sortBy);                // 4. сортировка
+  if (onlyFavorites) result = result.filter(project => favorites.includes(project.id));
   renderProjects(result, limit);                        // 4. карточки
   updateCounter(result.length);                         // 5. счётчик
   updateEmptyState(result);                             // 6. пустое состояние и кнопка
@@ -675,6 +744,7 @@ categoryButtons.forEach(btn => {
     btn.classList.add('active');
     btn.setAttribute('aria-pressed', 'true');
     category = btn.dataset.category;
+    saveFilters();
     limit = 4;
     updateProjects();
   });
@@ -682,17 +752,26 @@ categoryButtons.forEach(btn => {
 
 techSelect.addEventListener('change', () => {
   technology = techSelect.value;
+  saveFilters();
   limit = 4;
   updateProjects();
 });
 
 sortSelect.addEventListener('change', () => {
   sortBy = sortSelect.value;
+  saveFilters();
   limit = 4;
   updateProjects();
 });
 
 showMoreBtn.addEventListener('click', showMore);
+favoritesToggle.addEventListener('click', () => {
+  onlyFavorites = !onlyFavorites;
+  favoritesToggle.setAttribute('aria-pressed', String(onlyFavorites));
+  favoritesToggle.classList.toggle('active', onlyFavorites);
+  limit = 4;
+  updateProjects();
+});
 
 // Начальный вызов после подключения событий
 updateProjects();
@@ -720,10 +799,20 @@ function searchProjects(list, searchQuery = '') {
   );
 }
 
+function debounce(fn, delay = 300) {
+  let timerId;
+  return (...args) => {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => fn(...args), delay);
+  };
+}
+const delayedProjectUpdate = debounce(updateProjects, 300);
+
 searchInput.addEventListener('input', () => {
   query = searchInput.value;
   limit = 4;
-  updateProjects();
+  if (query.trim() === '') updateProjects();
+  else delayedProjectUpdate();
 });
 
 clearSearchButton.addEventListener('click', () => {
@@ -744,6 +833,28 @@ const messageInput = document.getElementById('contact-message');
 const agreementInput = document.getElementById('contact-agreement');
 const messageCount = document.getElementById('message-count');
 const formStatus = document.getElementById('form-status');
+const statusText = document.getElementById('status-text');
+const spinner = formStatus.querySelector('.spinner');
+const sendBtn = document.getElementById('send-btn');
+let sending = false;
+
+function setState(type, message = '') {
+  formStatus.classList.remove('loading', 'success', 'error', 'form-success');
+  formStatus.classList.add(type);
+  formStatus.hidden = type === 'idle';
+  spinner.hidden = type !== 'loading';
+  statusText.textContent = message;
+  sendBtn.disabled = type === 'loading';
+}
+
+function sendForm(success = true) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (success) resolve('Заявка принята!');
+      else reject(new Error('Ошибка отправки. Попробуйте ещё раз.'));
+    }, 2000);
+  });
+}
 
 const nameError = document.getElementById('name-error');
 const emailError = document.getElementById('email-error');
@@ -784,51 +895,40 @@ function validatePhone() {
     valid ? '' : 'Введите номер Кыргызстана: +996 и 9 цифр.');
 }
 
+// Код +996 вводится вручную; маска применяется только к национальной части.
 function formatPhoneNumber(rawValue) {
-  const hasInternationalPrefix = /^\s*\+/.test(rawValue);
-  let digits = rawValue.replace(/\D/g, '');
+  if (!rawValue.startsWith('+996')) return rawValue;
 
-  // Keep a different explicit country code visible so validation can reject it.
-  if (hasInternationalPrefix && !digits.startsWith('996')) {
-    return `+${digits.slice(0, 12)}`;
-  }
-  if (digits.startsWith('996')) {
-    digits = digits.slice(3);
-  }
-  digits = digits.slice(0, 9);
-
-  let result = digits ? `+996 (${digits.slice(0, 3)}` : '';
+  const digits = rawValue.slice(4).replace(/\D/g, '').slice(0, 9);
+  let result = '+996';
+  if (digits.length > 0) result += ` (${digits.slice(0, 3)}`;
   if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
   if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
   return result;
 }
+
 phoneInput.addEventListener('input', () => {
   phoneInput.value = formatPhoneNumber(phoneInput.value);
   phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length);
   validatePhone();
 });
 
-// Backspace рядом с автоматически добавленным разделителем удаляет цифру слева.
+// Backspace на разделителе удаляет предыдущую цифру, а не только знак маски.
 phoneInput.addEventListener('keydown', event => {
   const caret = phoneInput.selectionStart;
-  if (event.key !== 'Backspace' || caret !== phoneInput.selectionEnd || caret === 0) {
-    return;
-  }
-  const previousCharacter = phoneInput.value[caret - 1];
-  if (!/[\s()-]/.test(previousCharacter)) {
+  if (event.key !== 'Backspace' || caret !== phoneInput.selectionEnd || caret <= 4) {
     return;
   }
 
+  const previousCharacter = phoneInput.value[caret - 1];
+  if (!/[\s()-]/.test(previousCharacter)) return;
+
   event.preventDefault();
-  let digits = phoneInput.value.replace(/\D/g, '');
-  if (digits.startsWith('996')) digits = digits.slice(3);
-  const digitsBeforeCaret = phoneInput.value.slice(0, caret).replace(/\D/g, '');
-  const nationalDigitsBeforeCaret = digitsBeforeCaret.startsWith('996')
-    ? digitsBeforeCaret.slice(3).length
-    : digitsBeforeCaret.length;
-  const removeIndex = Math.max(0, nationalDigitsBeforeCaret - 1);
+  let digits = phoneInput.value.slice(4).replace(/\D/g, '');
+  const digitsBeforeCaret = phoneInput.value.slice(4, caret).replace(/\D/g, '').length;
+  const removeIndex = Math.max(0, digitsBeforeCaret - 1);
   digits = digits.slice(0, removeIndex) + digits.slice(removeIndex + 1);
-  phoneInput.value = formatPhoneNumber(digits);
+  phoneInput.value = formatPhoneNumber(`+996${digits}`);
   phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length);
   validatePhone();
 });
@@ -852,25 +952,50 @@ function validateAgreement() {
     valid ? '' : 'Подтвердите согласие, чтобы отправить заявку.');
 }
 
+messageInput.value = localStorage.getItem('draft') ?? '';
+messageCount.textContent = `${messageInput.value.length}/500`;
 messageInput.addEventListener('input', () => {
+  localStorage.setItem('draft', messageInput.value);
   messageCount.textContent = `${messageInput.value.length}/500`;
   if (messageInput.value.trim() !== '') validateMessage();
 });
+
+const serviceMessageTemplates = {
+  landing: 'Здравствуйте, хочу заказать лендинги под ключ.',
+  responsive: 'Здравствуйте, хочу заказать адаптивную вёрстку.',
+  interactive: 'Здравствуйте, хочу заказать интерактивность на сайте.',
+  'web-app': 'Здравствуйте, хочу заказать веб-приложение.'
+};
+let generatedServiceMessage = '';
+
+function fillServiceMessage() {
+  const template = serviceMessageTemplates[serviceSelect.value];
+  const currentMessage = messageInput.value.trim();
+  if (!template || (currentMessage !== '' && currentMessage !== generatedServiceMessage)) return;
+
+  messageInput.value = template;
+  generatedServiceMessage = template;
+  messageCount.textContent = `${messageInput.value.length}/500`;
+  validateMessage();
+}
+
+serviceSelect.addEventListener('change', fillServiceMessage);
 
 // Кнопки карточек передают выбранную услугу по dataset прямо в форму.
 document.querySelectorAll('.service-order').forEach(button => {
   button.addEventListener('click', () => {
     serviceSelect.value = button.dataset.service;
     validateService();
+    fillServiceMessage();
     contactForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
     nameInput.focus();
   });
 });
 
-contactForm.addEventListener('submit', event => {
+contactForm.addEventListener('submit', async event => {
   event.preventDefault();
-  formStatus.textContent = '';
-  formStatus.classList.remove('form-success');
+  if (sending) return;
+  setState('idle');
 
   const nameValid = validateName();
   const emailValid = validateEmail();
@@ -884,18 +1009,35 @@ contactForm.addEventListener('submit', event => {
 
   const data = Object.fromEntries(new FormData(contactForm).entries());
   console.log('Заявка обработана локально:', data);
-  formStatus.textContent = 'Спасибо! Заявка обработана на этой странице.';
-  formStatus.classList.add('form-success');
-  contactForm.reset();
-  messageCount.textContent = '0/500';
-  [
-    [nameInput, nameError], [emailInput, emailError], [phoneInput, phoneError],
-    [serviceSelect, serviceError], [messageInput, messageError], [agreementInput, agreementError]
-  ].forEach(([input, error]) => {
-    error.textContent = '';
-    input.classList.remove('invalid', 'valid');
-    input.removeAttribute('aria-invalid');
-  });
+  sending = true;
+  sendBtn.disabled = true;
+  setState('loading', 'Отправляем заявку…');
+  try {
+    const result = await sendForm(Math.random() > 0.3);
+    contactForm.reset();
+    messageInput.value = '';
+    messageCount.textContent = '0/500';
+    [
+      [nameInput, nameError], [emailInput, emailError], [phoneInput, phoneError],
+      [serviceSelect, serviceError], [messageInput, messageError], [agreementInput, agreementError]
+    ].forEach(([input, error]) => {
+      error.textContent = '';
+      input.classList.remove('invalid', 'valid');
+      input.removeAttribute('aria-invalid');
+    });
+    localStorage.removeItem('draft');
+    setState('success', result);
+  } catch (error) {
+    setState('error', error.message);
+  } finally {
+    sending = false;
+    sendBtn.disabled = false;
+  }
 });
+
+// SessionStorage lasts only for this browser tab and survives its reloads.
+const sessionViews = Number(sessionStorage.getItem('pageViews') ?? '0') + 1;
+sessionStorage.setItem('pageViews', String(sessionViews));
+document.getElementById('session-views').textContent = ` · Просмотров в этой вкладке: ${sessionViews}`;
 
 console.log('Лабораторная №13: поиск и форма подключены');

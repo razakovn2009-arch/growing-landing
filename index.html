@@ -103,6 +103,7 @@
         <button class="category" type="button" data-category="landing" aria-pressed="false">Лендинги</button>
         <button class="category" type="button" data-category="shop" aria-pressed="false">Магазины</button>
         <button class="category" type="button" data-category="app" aria-pressed="false">Приложения</button>
+        <button class="btn" id="favorites-toggle" type="button" aria-pressed="false">Избранное (<span id="favorites-count">0</span>)</button>
       </div>
 
       <div class="filters">
@@ -240,7 +241,7 @@
       </div>
       <div class="form-field">
         <label for="contact-phone">Телефон</label>
-        <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+996 (700) 123-456" required aria-describedby="phone-error">
+        <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+996 700 123 456" required aria-describedby="phone-error">
         <small class="field-error" id="phone-error" aria-live="polite"></small>
       </div>
       <div class="form-field">
@@ -263,11 +264,14 @@
         <label for="contact-agreement"><input id="contact-agreement" name="agreement" type="checkbox" required aria-describedby="agreement-error"> Я согласен на обработку данных для ответа на заявку</label>
         <small class="field-error" id="agreement-error" aria-live="polite"></small>
       </div>
-      <button class="btn primary" type="submit">Отправить</button>
-      <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      <button class="btn primary" id="send-btn" type="submit">Отправить</button>
+      <div class="form-status" id="form-status" role="status" aria-live="polite" hidden>
+        <span class="spinner" hidden aria-hidden="true"></span>
+        <span id="status-text"></span>
+      </div>
     </form>
   </section>
 
-  <footer class="footer">Веб-разработка · Growing Landing</footer>
+  <footer class="footer">Веб-разработка · Growing Landing <span id="session-views"></span></footer>
 </body>
 </html>
