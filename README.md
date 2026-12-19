@@ -34,4 +34,4 @@ https://github.com/razakovn2009-arch/growing-landing
 
 ![Главная страница Growing Landing](./images/site.png)
 
-После настройки GitHub Pages добавьте сюда выданную ссылку на сайт и снимок опубликованной страницы.
+Сайт на GitHub Pages: https://razakovn2009-arch.github.io/growing-landing/
