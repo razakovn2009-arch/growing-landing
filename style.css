@@ -1141,3 +1141,12 @@ button.btn {
     max-width: none;
   }
 }
+
+/* ===== Лабораторная №15: Blog и состояния ===== */
+[hidden] { display: none !important; }
+.blog-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
+.blog-controls input, .blog-controls select { padding: 10px; max-width: 100%; }
+.blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.blog-card { padding: 18px; border: 1px solid var(--border, #aaa); border-radius: 12px; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .blog-grid { grid-template-columns: 1fr; } }
