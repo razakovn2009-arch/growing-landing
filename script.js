@@ -1,6 +1,6 @@
 /* ===== Данные: объект developer (лаб. 8) ===== */
 const developer = {
-  name: 'Студент',
+  name: 'Nur4ik',
   position: 'Веб-разработчик',
   age: null,
   projectCount: 2,
@@ -301,6 +301,12 @@ function updateThemeButton() {
   themeBtn.setAttribute('aria-pressed', String(isDark));
 }
 
+/* ===================================================== */
+/* ===== Лабораторная №14: начало интеграции =========== */
+/* ===== JSON, Storage, таймеры и асинхронность ========= */
+/* ===================================================== */
+/* Новые функции Lab 14 встроены в существующие блоки ниже. */
+
 // Lab 14: restore the selected theme before the first interaction.
 document.body.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
 updateThemeButton();
@@ -538,6 +544,7 @@ console.log('Есть проект с React:', hasReact); // true
 console.log('Есть проект с Vue:', hasVue);     // false
 
 // 07. Создаёт и возвращает одну карточку проекта (без HTML-строк)
+/* Lab 14 — избранные проекты и сохранение ID. */
 let favorites = [];
 try { favorites = JSON.parse(localStorage.getItem('favorites') ?? '[]'); }
 catch (error) { favorites = []; }
@@ -676,6 +683,7 @@ let sortBy = 'default';
 let limit = 4;
 let query = '';
 
+/* Lab 14 — восстановление категории, технологии и сортировки. */
 const savedFilters = (() => {
   try { return JSON.parse(localStorage.getItem('filters') ?? '{}'); }
   catch (error) { return {}; }
@@ -799,6 +807,7 @@ function searchProjects(list, searchQuery = '') {
   );
 }
 
+/* Lab 14 — отложенное обновление поиска (Debounce). */
 function debounce(fn, delay = 300) {
   let timerId;
   return (...args) => {
@@ -833,6 +842,7 @@ const messageInput = document.getElementById('contact-message');
 const agreementInput = document.getElementById('contact-agreement');
 const messageCount = document.getElementById('message-count');
 const formStatus = document.getElementById('form-status');
+/* Lab 14 — Promise, состояния формы и асинхронная отправка. */
 const statusText = document.getElementById('status-text');
 const spinner = formStatus.querySelector('.spinner');
 const sendBtn = document.getElementById('send-btn');
@@ -952,6 +962,7 @@ function validateAgreement() {
     valid ? '' : 'Подтвердите согласие, чтобы отправить заявку.');
 }
 
+/* Lab 14 — восстановление и сохранение черновика сообщения. */
 messageInput.value = localStorage.getItem('draft') ?? '';
 messageCount.textContent = `${messageInput.value.length}/500`;
 messageInput.addEventListener('input', () => {
@@ -1035,6 +1046,7 @@ contactForm.addEventListener('submit', async event => {
   }
 });
 
+/* Lab 14 — счётчик загрузок в SessionStorage. */
 // SessionStorage lasts only for this browser tab and survives its reloads.
 const sessionViews = Number(sessionStorage.getItem('pageViews') ?? '0') + 1;
 sessionStorage.setItem('pageViews', String(sessionViews));
