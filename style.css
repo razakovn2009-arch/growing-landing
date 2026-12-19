@@ -1150,3 +1150,6 @@ button.btn {
 .blog-card { padding: 18px; border: 1px solid var(--border, #aaa); border-radius: 12px; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .blog-grid { grid-template-columns: 1fr; } }
+
+/* Лабораторная №15: круг помещается на узком экране */
+.hero-visual::before { max-width: 100%; height: auto; aspect-ratio: 1; }
